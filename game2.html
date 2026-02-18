@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emoji Pop Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(-45deg, #ff6ec4, #7873f5, #42e695, #f9ca24);
+    background-size: 400% 400%;
+    animation: gradientMove 10s ease infinite;
+    color: white;
+    text-align: center;
+}
+
+@keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+h1 {
+    margin-top: 15px;
+}
+
+.info {
+    font-size: 20px;
+    margin: 5px;
+}
+
+#gameArea {
+    position: relative;
+    width: 100%;
+    height: 75vh;
+}
+
+.emoji {
+    position: absolute;
+    font-size: 40px;
+    cursor: pointer;
+    animation: popIn 0.2s ease;
+    transition: transform 0.1s;
+}
+
+@keyframes popIn {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+}
+
+.pop {
+    animation: explode 0.3s ease forwards;
+}
+
+@keyframes explode {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(2); opacity: 0; }
+}
+
+.scorePop {
+    position: absolute;
+    color: yellow;
+    font-weight: bold;
+    animation: floatUp 0.8s ease forwards;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-40px); opacity: 0; }
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+#startBtn {
+    background: white;
+    color: black;
+}
+
+/* Floating background particles */
+.particle {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.3;
+    animation: floatBg 15s linear infinite;
+}
+
+@keyframes floatBg {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+}
+
+</style>
+</head>
+<body>
+
+<h1>🎯 Emoji Pop Game</h1>
+<div class="info">Score: <span id="score">0</span></div>
+<div class="info">Time Left: <span id="time">30</span>s</div>
+<button id="startBtn" onclick="startGame()">Start Game</button>
+
+<div id="gameArea"></div>
+
+<script>
+
+const emojis = ["😎","🔥","🚀","🎉","💎","⚡","🌈","🦄"];
+let score = 0;
+let timeLeft = 30;
+let gameInterval;
+let timerInterval;
+let gameRunning = false;
+
+function startGame() {
+    if (gameRunning) return;
+
+    score = 0;
+    timeLeft = 30;
+    gameRunning = true;
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("time").innerText = timeLeft;
+
+    gameInterval = setInterval(createEmoji, 600);
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+function createEmoji() {
+    const emoji = document.createElement("div");
+    emoji.classList.add("emoji");
+    emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+
+    const size = Math.random() * 20 + 40;
+    emoji.style.fontSize = size + "px";
+
+    emoji.style.left = Math.random() * (window.innerWidth - 60) + "px";
+    emoji.style.top = Math.random() * (window.innerHeight * 0.65) + "px";
+
+    emoji.onclick = function(e) {
+        score++;
+        document.getElementById("score").innerText = score;
+
+        // POP animation
+        emoji.classList.add("pop");
+
+        // Score burst effect
+        const burst = document.createElement("div");
+        burst.classList.add("scorePop");
+        burst.innerText = "+1";
+        burst.style.left = emoji.style.left;
+        burst.style.top = emoji.style.top;
+        document.body.appendChild(burst);
+
+        setTimeout(() => {
+            emoji.remove();
+            burst.remove();
+        }, 300);
+    };
+
+    document.getElementById("gameArea").appendChild(emoji);
+
+    setTimeout(() => {
+        emoji.remove();
+    }, 2000);
+}
+
+function updateTimer() {
+    timeLeft--;
+    document.getElementById("time").innerText = timeLeft;
+
+    if (timeLeft <= 0) {
+        clearInterval(gameInterval);
+        clearInterval(timerInterval);
+        gameRunning = false;
+        alert("Game Over! Your score: " + score);
+    }
+}
+
+/* Background floating particles */
+function createParticle() {
+    const particle = document.createElement("div");
+    particle.classList.add("particle");
+    particle.innerText = "✨";
+    particle.style.left = Math.random() * window.innerWidth + "px";
+    particle.style.fontSize = (Math.random() * 15 + 15) + "px";
+    document.body.appendChild(particle);
+
+    setTimeout(() => {
+        particle.remove();
+    }, 15000);
+}
+
+setInterval(createParticle, 800);
+
+</script>
+
+</body>
+</html>
